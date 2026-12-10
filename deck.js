@@ -139,9 +139,12 @@
 
   /* ---------- 狀態 ---------- */
   let cur = 0, step = 0, mode = null;          // mode: 'present' | 'auto'
-  let voice = null, subOn = true, bgmOn = true, playing = false, beatIdx = -1, timer = null, subTimer = null;
+  let voice = null, subOn = true, bgmOn = true, playing = false, beatIdx = -1, timer = null, subTimer = null, hideSubTimer = null, beatToken = 0;
   const chrome = { chap: $('#k-chapter'), bar: $('#k-bar'), counter: $('#k-counter') };
   const vEl = $('#k-voice'), bEl = $('#k-bgm'), sub = $('#k-sub');
+  const preEl = new Audio(); preEl.preload = 'auto';
+  const audioVer = (location.protocol !== 'file:') ? ((document.querySelector('script[src*="beats.js"]')?.getAttribute('src') || '').match(/\?v=([0-9a-f]+)/)?.[1] || '') : '';
+  const audioUrl = (v, id, bust = '') => `${A.voices[v].dir}/${id}.mp3${bust ? '?v=' + bust : (audioVer ? '?v=' + audioVer : '')}`;
   if (A.bgm && bEl) bEl.src = A.bgm;
 
   function render() {
@@ -255,6 +258,7 @@
   }
   function showSubs(b, dur) {
     clearInterval(subTimer);
+    clearTimeout(hideSubTimer); hideSubTimer = null;
     if (!subOn) { sub.classList.remove('on'); return; }
     const cs = chunks(b.text), total = cs.reduce((a, c) => a + c.length, 0) || 1;
     let k = 0, acc = 0; const t0 = performance.now();
@@ -265,11 +269,26 @@
       while (k < cs.length - 1 && t > marks[k]) { k++; sub.textContent = cs[k]; }
     }, 80);
   }
-  function hideSubs() { clearInterval(subTimer); sub.classList.remove('on'); }
+  function hideSubs() { clearInterval(subTimer); clearTimeout(hideSubTimer); hideSubTimer = null; sub.classList.remove('on'); }
   function duck(on) { if (bEl) bEl.volume = on ? 0.32 : 0.6; }
 
-  function playBeat(i) {
-    clearTimeout(timer); vEl && vEl.pause();
+  function preloadNext(i) {
+    if (voice === 'off' || !A.voices[voice] || i >= BEATS.length) return;
+    const u = audioUrl(voice, BEATS[i].id);
+    if (preEl.getAttribute('data-u') !== u) {
+      preEl.setAttribute('data-u', u);
+      preEl.src = u;
+      preEl.load();
+    }
+  }
+
+  function playBeat(i, retry = 0) {
+    const tok = ++beatToken;
+    clearTimeout(timer); clearTimeout(hideSubTimer); hideSubTimer = null;
+    if (vEl) {
+      vEl.onended = null; vEl.onerror = null; vEl.onplaying = null;
+      vEl.pause();
+    }
     if (i >= BEATS.length) { finish(); return; }
     beatIdx = i;
     const b = BEATS[i];
@@ -280,30 +299,77 @@
     updClock();
     const dur = beatDur(b);
     showSubs(b, dur);
-    if (voice !== 'off' && vEl) {
-      vEl.src = `${A.voices[voice].dir}/${b.id}.mp3`;
+    if (voice !== 'off' && vEl && A.voices[voice]) {
+      preloadNext(i + 1);
+      vEl.src = audioUrl(voice, b.id, retry ? String(Date.now()) : '');
       duck(true);
-      vEl.onended = () => { duck(false); hideSubsSoon(); timer = setTimeout(() => playing && playBeat(i + 1), gap); };
-      vEl.play().catch(() => { timer = setTimeout(() => playing && playBeat(i + 1), dur * 1000 + gap); });
+      vEl.onplaying = () => {
+        if (tok !== beatToken) return;
+        const actualDur = (Number.isFinite(vEl.duration) && vEl.duration > 0.2) ? vEl.duration : dur;
+        showSubs(b, actualDur);
+      };
+      vEl.onended = () => {
+        if (tok !== beatToken) return;
+        duck(false); hideSubsSoon(tok);
+        timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, gap);
+      };
+      vEl.onerror = () => {
+        if (tok !== beatToken || !playing) return;
+        if (retry < 1 && location.protocol !== 'file:') {
+          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i, retry + 1); }, 400);
+        } else {
+          duck(false);
+          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
+        }
+      };
+      vEl.play().catch(err => {
+        if (tok !== beatToken || !playing) return;
+        if (err && err.name === 'AbortError') return;
+        if (retry < 1) {
+          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i, retry + 1); }, 250);
+        } else {
+          duck(false);
+          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
+        }
+      });
     } else {
-      timer = setTimeout(() => { hideSubsSoon(); if (playing) playBeat(i + 1); }, dur * 1000 + gap);
+      timer = setTimeout(() => { if (tok === beatToken) hideSubsSoon(tok); if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
     }
   }
-  function hideSubsSoon() { clearInterval(subTimer); setTimeout(() => { if (!playing || vEl.paused) sub.classList.remove('on'); }, 250); }
+  function hideSubsSoon(tok) {
+    clearInterval(subTimer);
+    clearTimeout(hideSubTimer);
+    hideSubTimer = setTimeout(() => {
+      if (tok === beatToken && (!playing || !vEl || vEl.paused)) sub.classList.remove('on');
+    }, 220);
+  }
   function startAuto(fromBeat = 0) {
     playing = true; setPlayBtn();
     if (bgmOn && bEl && A.bgm) { duck(false); bEl.play().catch(() => {}); }
     playBeat(fromBeat);
   }
   function pauseAuto() {
-    playing = false; setPlayBtn(); clearTimeout(timer); vEl && vEl.pause(); hideSubs(); bEl && bEl.pause();
+    beatToken++;
+    playing = false; setPlayBtn(); clearTimeout(timer); clearTimeout(hideSubTimer); hideSubTimer = null;
+    if (vEl) { vEl.onended = null; vEl.onerror = null; vEl.onplaying = null; vEl.pause(); }
+    hideSubs(); bEl && bEl.pause();
   }
   function resumeAuto() { if (beatIdx < 0) startAuto(0); else startAuto(beatIdx); }
-  function jumpBeat(d) { const n = Math.max(0, Math.min(BEATS.length - 1, beatIdx + d)); if (playing) playBeat(n); else { beatIdx = n; const b = BEATS[n]; go(b.slide - 1, b.step); updClock(); } }
+  function showPausedSub(b) {
+    if (!b) return;
+    if (subOn) { showSubs(b, beatDur(b)); clearInterval(subTimer); sub.textContent = chunks(b.text)[0]; }
+    else hideSubs();
+  }
+  function jumpBeat(d) {
+    const n = Math.max(0, Math.min(BEATS.length - 1, beatIdx + d));
+    if (playing) playBeat(n);
+    else { beatIdx = n; const b = BEATS[n]; go(b.slide - 1, b.step); updClock(); showPausedSub(b); }
+  }
   function jumpBeatToSlide(si) {
     const n = BEATS.findIndex(b => b.slide === si + 1);
-    if (n < 0) { go(si, 0); return; }
-    if (playing) playBeat(n); else { beatIdx = n; go(si, BEATS[n].step); }
+    if (n < 0) { go(si, 0); hideSubs(); return; }
+    if (playing) playBeat(n);
+    else { beatIdx = n; go(si, BEATS[n].step); updClock(); showPausedSub(BEATS[n]); }
   }
   function finish() { pauseAuto(); beatIdx = -1; $('#k-end') && $('#k-end').classList.add('on'); }
 
