@@ -78,4 +78,41 @@
       });
     });
   });
+
+  // 5. LEQEMBI Prescribing Information Modal (Slide 20 hyperlink)
+  var piLink = document.getElementById('k-open-pi');
+  var piModal = document.getElementById('k-pi-modal');
+  var piClose = document.getElementById('k-pi-close');
+  if (piLink && piModal) {
+    piLink.addEventListener('pointerup', stop);
+    piLink.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      piModal.classList.add('open');
+      var body = piModal.querySelector('.k-pi-body');
+      if (body) body.scrollTop = 0;
+    });
+    if (piClose) {
+      piClose.addEventListener('pointerup', stop);
+      piClose.addEventListener('click', function(e){
+        e.stopPropagation();
+        piModal.classList.remove('open');
+      });
+    }
+    piModal.addEventListener('pointerup', stop);
+    piModal.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (e.target === piModal) piModal.classList.remove('open');
+    });
+    document.addEventListener('keydown', function(e){
+      if (!piModal.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        piModal.classList.remove('open');
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') {
+        e.stopPropagation();
+      }
+    }, true);
+  }
 })();

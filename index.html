@@ -6,7 +6,7 @@
 <title>在記憶被擦掉之前：為什麼越早治療越好？</title>
 <link rel="stylesheet" href="fonts.css?v=5bea1193">
 <link rel="stylesheet" href="deck.css?v=4aa271fd">
-<link rel="stylesheet" href="custom.css?v=4d663331">
+<link rel="stylesheet" href="custom.css?v=dc96a9ba">
 </head>
 <body>
 <!-- lecture-deck-workflow 樣板｜canvas 1920x1080
@@ -795,6 +795,7 @@
         <img src="assets/qrcode.png" alt="線上互動簡報 QR Code">
         <h3>掃描開啟線上互動版</h3>
         <p>https://a7662888.github.io/before-memory-fades-2026/</p>
+        <a href="#pi-leqembi" id="k-open-pi" class="k-pi-link" data-s="1">📄 LEQEMBI® 樂意保濃縮靜脈輸注液 處方資訊摘要 ↗</a>
       </div>
     </div>
     <p class="k-cite">馬偕紀念醫院 陳培豪 醫師｜2026/12/12｜情境插圖為 AI 生成，數據均源自經查核之文獻、會議與官方資料。</p>
@@ -835,7 +836,7 @@
       <button class="go sage" id="kgo-auto">開始自動播放</button>
     </div>
   </div>
-  <p class="kb">版本 20261210-c316｜自動播放中：空白鍵 暫停／繼續｜← → 上一句／下一句｜S 字幕｜M 配樂｜移動滑鼠叫出控制列，「選單」回到這裡</p>
+  <p class="kb">版本 20261210-3b93｜自動播放中：空白鍵 暫停／繼續｜← → 上一句／下一句｜S 字幕｜M 配樂｜移動滑鼠叫出控制列，「選單」回到這裡</p>
 </div></div>
 
 <!-- 控制列 -->
@@ -853,6 +854,30 @@
   <button id="kb-menu">選單</button>
 </div>
 
+
+<div id="k-pi-modal" role="dialog" aria-modal="true" aria-labelledby="k-pi-title">
+  <div class="k-pi-dialog">
+    <div class="k-pi-head">
+      <h2 id="k-pi-title">LEQEMBI® 樂意保濃縮靜脈輸注液 處方資訊摘要</h2>
+      <div class="k-pi-head-r">
+        <img class="k-pi-logo" src="assets/logo_eisai_pi.jpg" alt="衛采製藥 Eisai 標誌">
+        <button id="k-pi-close" class="k-pi-close" type="button">✕ 關閉</button>
+      </div>
+    </div>
+    <div class="k-pi-body">
+      <p class="k-pi-toprow"><span><strong>產品名稱</strong>：樂意保濃縮靜脈輸注液</span><span><strong>衛部菌疫輸字第001273號</strong></span></p>
+      <p><strong>有效成分及含量</strong>：每毫升（mL）輸注濃縮液含有 100 毫克（mg）的 lecanemab。</p>
+      <p><strong>注射劑型</strong>：500 毫克/5 毫升（100 毫克/毫升），單劑量小瓶；200 毫克/2 毫升（100 毫克/毫升），單劑量小瓶。</p>
+      <p><strong>適應症</strong>：治療阿茲海默症引起的輕度認知障礙和輕度阿茲海默症（早期阿茲海默症）的病人，上述病人須與臨床試驗中所開始治療的族群相符，且限於帶有載脂蛋白 E ε4 對位基因異型合子者（ApoE ε4 heterozygous）或未帶有載脂蛋白 E ε4 基因者（non-carrier）。</p>
+      <p><strong>用法及用量</strong>：開始治療前確認存在 β 類澱粉蛋白（Aβ）病理變化。LEQEMBI 的建議劑量為 10 mg/kg，必須在稀釋後以靜脈輸注方式施用，持續約一小時，每兩週給藥一次。如錯過一次輸注，請儘快施用下一劑。請監測輸注相關反應的任何徵象和症狀。輸注速率可視情況減慢，或終止輸注，並依臨床指示施以適當治療。後續給藥時可考慮預先使用抗組織胺、非類固醇抗發炎藥或皮質類固醇。LEQEMBI 可能會引起類澱粉蛋白相關影像異常（amyloid related imaging abnormalities），伴隨水腫（-edema, ARIA-E）以及血鐵質沉積（-hemosiderin deposition, ARIA-H）。開始 LEQEMBI 治療之前，取得最近（一年內）的基線腦部核磁共振造影（MRI）。在第 5 次，第 7 次和第 14 次輸注之前先進行 MRI 檢查。一般而言，MRI 應在預定的 LEQEMBI 輸注前約一週內完成，並須在進行輸注前完成影像評估。若病人出現可能為 ARIA 的症狀，應進行臨床評估，包括如需要時進行 MRI 檢查。若發生 ARIA，需依照 MRI 上的嚴重度及臨床症狀嚴重度判斷是否可繼續給藥或暫停給藥。</p>
+      <p><strong>禁忌</strong>：LEQEMBI 不得用於對 lecanemab 或 LEQEMBI 任何賦形劑產生嚴重過敏的病人，其反應包括血管水腫和全身性過敏反應。</p>
+      <p><strong>警語及注意事項</strong>：注意事項包括 ARIA、過敏反應及輸注反應。ARIA：針對 β 類澱粉蛋白聚集形式的單株抗體（包括 LEQEMBI）可引起 ARIA，其特徵為伴有水腫的 ARIA（ARIA-E），可在 MRI 上觀察到腦水腫或腦溝積液，以及伴有血鐵質（hemosiderin）沉積的 ARIA（ARIA-H），包括微出血和表層鐵質沉積。阿茲海默症病人可能會自發出現 ARIA，特別是 MRI 發現疑似有大腦類澱粉血管病變（例如治療前微出血或表面血鐵質沉積）的病人中。ARIA 通常發生在治療初期，通常無症狀，雖然在罕見狀況下也可能發生嚴重且危及生命的事件，包括癲癇發作和癲癇重積狀態。ARIA 可能致命。在決定開始接受 LEQEMBI 治療前，請考慮 LEQEMBI 治療阿茲海默症的效益，以及與 ARIA 相關的嚴重不良事件的潛在風險。在試驗 301 中，接受 LEQEMBI 治療的病人有 13%（113/898）出現 ARIA-E，安慰劑組有 2%（15/897）出現 ARIA-E。接受 LEQEMBI 治療的病人有 17%（152/898）出現 ARIA-H，安慰劑組有 9%（80/897）出現 ARIA-H。與安慰劑相比，LEQEMBI 治療未增加單一性 ARIA-H（即發生 ARIA-H 但未發生 ARIA-E）的機率。在 ApoE ε4 同型合子攜帶者中，ARIA 的風險會增加，包括有症狀和嚴重 ARIA。在開始治療前，應進行 ApoE ε4 基因型檢測，以評估發生 ARIA 的風險。大腦類澱粉血管病變（CAA）會增加腦內出血風險，存在 ApoE ε4 等位基因也與大腦類澱粉血管病變有關。建議進行基線腦部 MRI 檢查及定期以 MRI 監測。在試驗 301 中，如果病人服用的劑量穩定，則被允許基線使用抗血栓藥物（阿斯匹靈、其他抗血小板藥物或抗凝血劑）。抗血栓藥物不會增加使用 LEQEMBI 的 ARIA 風險。考慮對已接受 LEQEMBI 治療的病人給予抗血栓或血栓溶解藥物（例如組織胞漿素原活化劑）時，應格外謹慎。在 LEQEMBI 治療的前 14 週，應加強對 ARIA 的臨床監視。如果病人出現與 ARIA 相關的症狀，應進行臨床評估。如果 MRI 顯示 ARIA，應在繼續治療前審慎執行臨床評估。過敏反應：曾有病人在接受 LEQEMBI 治療後發生過敏反應，包括血管水腫、支氣管痙攣和全身性過敏反應。輸注反應：在試驗 301 中，接受 LEQEMBI 治療的病人中，觀察到 26%（237/898）出現輸注反應，相較之下安慰劑組的病人為 7%（66/897），且大多數（75%，178/237）在第一次輸注時發生。大多數輸注相關反應的嚴重程度為輕度（69%）或中度（28%），導致 1%（12/898）接受 LEQEMBI 治療的病人停藥。</p>
+      <p><strong>不良反應</strong>：LEQEMBI 的安全性已在 2090 位至少接受過一劑 lecanemab 的病人中進行了評估，數據來自未帶有 ApoE ε4 基因者、ApoE 異型合子攜帶者及 ApoE ε4 同型合子攜帶者。試驗 301 中，最常見的不良反應是輸注相關反應（26%）、ARIA-H（14%）、ARIA-E（13%）和頭痛（11%）。不常見的不良反應：心房顫動以及淋巴球數量低下。</p>
+      <p class="k-pi-meta"><span>Code：TW-LQ-ET-26C-03</span><span>藥商名稱：衛采製藥股份有限公司</span></p>
+    </div>
+    <div class="k-pi-foot">僅供醫療人員參考、詳細資訊請參閱衛福部核可之仿單</div>
+  </div>
+</div>
 <div id="k-end"><div class="box"><p>播放完畢，謝謝收看</p><div class="k-end-share"><img class="k-end-qr" src="assets/qrcode.png" alt="線上互動簡報 QR Code"><div class="k-end-meta"><strong>馬偕紀念醫院 陳培豪 醫師</strong><p>歡迎交流｜a7662888@gmail.com</p><p class="k-end-url">掃描 QR Code 開啟線上版簡報<br>https://a7662888.github.io/before-memory-fades-2026/</p></div></div><button id="kend-again">再播一次</button><button id="kend-menu">回到選單</button></div></div>
 <div id="k-black"></div>
 <div id="k-overview" aria-label="投影片總覽"><div id="k-ovgrid"></div></div>
@@ -862,6 +887,6 @@
 <audio id="k-bgm" preload="auto" loop></audio>
 <script src="beats.js?v=238f093e"></script>
 <script src="deck.js?v=8c17866d"></script>
-<script src="custom.js?v=7a3b181c"></script>
+<script src="custom.js?v=3db406ed"></script>
 </body>
 </html>
