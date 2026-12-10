@@ -29,6 +29,7 @@
 .k-cover-copy .k-lede{font-size:35px;margin-top:24px}
 .k-cover-badge{display:inline-block;padding:8px 20px;border-radius:999px;background:var(--butter-wash);
   border:2px solid var(--butter);color:var(--ink);font-size:22px;font-weight:900;margin-bottom:18px}
+.k-code{font-size:16px!important;color:var(--muted)!important;opacity:.72;margin:8px 0 0!important;letter-spacing:.04em}
 .k-cover .k-cover-img{width:1120px;height:1080px;right:0;top:0;object-fit:contain;object-position:right bottom}
 
 /* Prevent k-num1 from overlapping k-unit on hero slides */
