@@ -142,7 +142,7 @@
   let voice = null, subOn = true, bgmOn = true, playing = false, beatIdx = -1, timer = null, subTimer = null, hideSubTimer = null, beatToken = 0;
   const chrome = { chap: $('#k-chapter'), bar: $('#k-bar'), counter: $('#k-counter') };
   const vEl = $('#k-voice'), bEl = $('#k-bgm'), sub = $('#k-sub');
-  const preEl = new Audio(); preEl.preload = 'auto';
+  const prePool = [0, 1, 2].map(() => { const a = new Audio(); a.preload = 'auto'; return a; });
   const audioVer = (location.protocol !== 'file:') ? ((document.querySelector('script[src*="beats.js"]')?.getAttribute('src') || '').match(/\?v=([0-9a-f]+)/)?.[1] || '') : '';
   const audioUrl = (v, id, bust = '') => `${A.voices[v].dir}/${id}.mp3${bust ? '?v=' + bust : (audioVer ? '?v=' + audioVer : '')}`;
   if (A.bgm && bEl) bEl.src = A.bgm;
@@ -272,13 +272,17 @@
   function hideSubs() { clearInterval(subTimer); clearTimeout(hideSubTimer); hideSubTimer = null; sub.classList.remove('on'); }
   function duck(on) { if (bEl) bEl.volume = on ? 0.32 : 0.6; }
 
-  function preloadNext(i) {
-    if (voice === 'off' || !A.voices[voice] || i >= BEATS.length) return;
-    const u = audioUrl(voice, BEATS[i].id);
-    if (preEl.getAttribute('data-u') !== u) {
-      preEl.setAttribute('data-u', u);
-      preEl.src = u;
-      preEl.load();
+  function preloadAhead(startIdx) {
+    if (voice === 'off' || !A.voices[voice]) return;
+    for (let k = 0; k < prePool.length; k++) {
+      const idx = startIdx + k;
+      if (idx >= BEATS.length) break;
+      const u = audioUrl(voice, BEATS[idx].id);
+      if (prePool[k].getAttribute('data-u') !== u) {
+        prePool[k].setAttribute('data-u', u);
+        prePool[k].src = u;
+        prePool[k].load();
+      }
     }
   }
 
@@ -298,13 +302,21 @@
     else { step = b.step; render(); }
     updClock();
     const dur = beatDur(b);
-    showSubs(b, dur);
     if (voice !== 'off' && vEl && A.voices[voice]) {
-      preloadNext(i + 1);
+      hideSubs();   // 等音檔真正開始播放（onplaying）才顯示字幕，避免先出現無聲字幕再重複一次
+      preloadAhead(i + 1);
+      let subStarted = false;
+      const fallbackTimed = () => {
+        if (tok !== beatToken || !playing) return;
+        duck(false);
+        if (!subStarted) { subStarted = true; showSubs(b, dur); }
+        timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
+      };
       vEl.src = audioUrl(voice, b.id, retry ? String(Date.now()) : '');
       duck(true);
       vEl.onplaying = () => {
-        if (tok !== beatToken) return;
+        if (tok !== beatToken || subStarted) return;
+        subStarted = true;
         const actualDur = (Number.isFinite(vEl.duration) && vEl.duration > 0.2) ? vEl.duration : dur;
         showSubs(b, actualDur);
       };
@@ -318,8 +330,7 @@
         if (retry < 1 && location.protocol !== 'file:') {
           timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i, retry + 1); }, 400);
         } else {
-          duck(false);
-          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
+          fallbackTimed();
         }
       };
       vEl.play().catch(err => {
@@ -328,11 +339,11 @@
         if (retry < 1) {
           timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i, retry + 1); }, 250);
         } else {
-          duck(false);
-          timer = setTimeout(() => { if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
+          fallbackTimed();
         }
       });
     } else {
+      showSubs(b, dur);
       timer = setTimeout(() => { if (tok === beatToken) hideSubsSoon(tok); if (playing && tok === beatToken) playBeat(i + 1); }, dur * 1000 + gap);
     }
   }
@@ -514,6 +525,7 @@
   const h = location.hash.match(/^#(\d+)$/);
   go(h ? +h[1] - 1 : 0, 0);
   buildMenu(); setToggles(); setPlayBtn(); updClock();
+  if (location.protocol !== 'file:') preloadAhead(0);
   if (showAll) { menu && menu.classList.add('off'); mode = 'present'; document.body.classList.add('present', 'all'); step = 99; render(); }
   else if (Q.get('mode') === 'present' || Q.get('mode') === 'auto') enter(Q.get('mode'));
   addEventListener('hashchange', () => { const m = location.hash.match(/^#(\d+)$/); if (m && +m[1] - 1 !== cur) go(+m[1] - 1, 0); });
