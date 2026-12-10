@@ -88,6 +88,10 @@ body:not(.k-reflow) .k-scene-img{top:200px;height:780px}
 /* Slide 7: Real product photos inside drug cards */
 .k-dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .k-drug-card{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:center;padding:22px 24px!important}
+.k-drug-card.k-drug-single{grid-template-columns:1fr 290px;gap:30px;padding:28px 34px!important}
+.k-drug-card.k-drug-single h3{font-size:40px;margin-bottom:14px}
+.k-drug-card.k-drug-single p{font-size:29px;line-height:1.52}
+.k-drug-card.k-drug-single .k-drug-photo{height:260px;padding:10px}
 .k-drug-card h3{font-size:32px;margin-bottom:10px}
 .k-drug-card p{font-size:25px;line-height:1.45}
 .k-drug-card p + p{margin-top:8px}
@@ -200,6 +204,19 @@ body:not(.k-reflow) .k-scene-img{top:200px;height:780px}
 .k-pi-toprow{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:12px!important}
 .k-pi-meta{margin-top:14px!important;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:#475569;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .k-pi-foot{padding:12px 28px;background:#F8FAFC;border-top:1px solid var(--line);text-align:center;font-size:16px;font-weight:800;color:#475569}
+
+/* Slide 22: Physical Prescribing Information Slide (.k-pi-slide) */
+.k-pi-slide{padding:36px 56px 64px!important}
+.k-pi-slide-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:10px;border-bottom:3px solid var(--navy);margin-bottom:10px}
+.k-pi-slide-head h2{margin:0;font-size:34px!important;line-height:1.2;color:var(--navy);font-family:"Noto Sans TC",sans-serif}
+.k-pi-slide-logo{height:50px;width:auto;object-fit:contain}
+.k-pi-slide-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.k-pi-slide-top{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:var(--ink);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.k-pi-cols{display:grid;grid-template-columns:0.86fr 1.14fr;gap:24px;flex:1 1 auto;min-height:0}
+.k-pi-cols p{margin:0 0 6px;font-size:14.2px;line-height:1.42;color:#1E2833}
+.k-pi-slide-meta{margin:auto 0 0;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#475569}
+body.k-reflow .k-pi-cols{grid-template-columns:1fr!important;gap:10px}
+body.k-reflow .k-pi-slide-meta{flex-direction:column;align-items:flex-start;gap:4px}
 
 /* #k-end QR share panel */
 .k-end-share{display:flex;align-items:center;gap:20px;justify-content:center;margin:14px auto 18px;padding:14px 20px;border-radius:14px;background:#F4F7FA;border:2px solid #D5DEE8;text-align:left;max-width:560px}
