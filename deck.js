@@ -531,3 +531,55 @@
   addEventListener('hashchange', () => { const m = location.hash.match(/^#(\d+)$/); if (m && +m[1] - 1 !== cur) go(+m[1] - 1, 0); });
   window.__deck = { go, next, prev, get state() { return { cur, step, mode, voice, subOn, bgmOn, playing, beatIdx }; } };
 })();
+
+/* >>> CLICKER 簡報筆支援 v1（2026-12-25）
+   獨立區塊：在所有按鍵處理之前攔截，統一轉成 ← →，不依賴 deck.js 版本。
+   舊簡報用 scripts/add_clicker.py 補上同一段；只改這裡，不要改舊簡報裡的複本。
+   - 下一步 PageDown ↓；上一步 PageUp ↑（← → 空白 Enter 照舊）
+   - 開場選單：按下一步或 F5 直接進主講（原本選單上所有按鍵都無效）
+   - F5／Shift+F5＝進入全螢幕，不重新整理（簡報筆「播放」鍵送 F5，重新整理會跳回選單）；要重新整理用 Ctrl+R
+   - 黑屏 B 或 .（中文輸入法開著也有效）；黑屏、總覽、放大圖開著時，按翻頁先關掉它，不換頁
+   - 手機重排模式保留 ↑↓ 捲動；輸入欄位內不攔 ↑↓ ========================================== */
+(() => {
+  const NEXT = ['PageDown', 'ArrowDown'], PREV = ['PageUp', 'ArrowUp'];
+  const NAV = [...NEXT, ...PREV, 'ArrowRight', 'ArrowLeft', ' ', 'Enter'];
+  const $ = s => document.querySelector(s);
+  const isOn = s => { const e = $(s); return e && e.classList.contains('on') ? e : null; };
+  const fullscreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.()?.catch?.(() => {}); };
+  let sending = false;
+  function send(key, code) {
+    sending = true;
+    try { (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true })); }
+    finally { sending = false; }
+  }
+  addEventListener('keydown', e => {
+    if (sending || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, t = e.target instanceof Element ? e.target : document.body;
+    const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    const field = t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+    const menu = $('#k-start'), start = $('#kgo-present');
+    const inMenu = menu && start && !menu.classList.contains('off');
+
+    if (k === 'F5') { stop(); if (inMenu) start.click(); fullscreen(); return; }
+    if (inMenu) {
+      if (k === 'PageDown' || (!field && (k === 'ArrowDown' || k === 'ArrowRight'))) { stop(); start.click(); }
+      return;
+    }
+    // 中文輸入法會把字母與句點變成 Process 或全形標點，改看實體按鍵
+    if (!field && ((e.code === 'Period' && k !== '.' && !e.shiftKey) || (e.code === 'KeyB' && k === 'Process'))) { stop(); send('.', 'Period'); return; }
+    if (!NAV.includes(k)) return;
+    const arrowUD = k === 'ArrowDown' || k === 'ArrowUp';
+    if (field && !k.startsWith('Page')) return;
+    if (arrowUD && document.body.classList.contains('k-reflow')) return;
+
+    const black = isOn('#k-black'), ov = isOn('#k-overview'), zoom = $('#k-zoom');
+    if (black || zoom || (ov && !t.closest('#k-overview'))) {
+      stop();
+      if (black) black.classList.remove('on'); else if (zoom) zoom.remove(); else ov.classList.remove('on');
+      return;
+    }
+    if (NEXT.includes(k)) { stop(); send('ArrowRight', 'ArrowRight'); }
+    else if (PREV.includes(k)) { stop(); send('ArrowLeft', 'ArrowLeft'); }
+  }, true);
+})();
+/* <<< CLICKER */
